@@ -1,0 +1,304 @@
+{
+ "_meta": {
+  "per_tier": 5,
+  "rule": "the first `per_tier` scene_ids of each (axis, tier) in sorted order",
+  "in_paper": "the instance is one of those reported in the paper's tables",
+  "note": "material/pair is a training-distribution tier (no paper cell); time/T600 is experimental and not tabled"
+ },
+ "axes": {
+  "material": {
+   "pair": [
+    {
+     "in_paper": false,
+     "scene_id": "07e01e0298176c14"
+    },
+    {
+     "in_paper": false,
+     "scene_id": "279ee99657b6cf77"
+    },
+    {
+     "in_paper": false,
+     "scene_id": "3d57568ed67b803c"
+    },
+    {
+     "in_paper": false,
+     "scene_id": "4935a6112a63ac93"
+    },
+    {
+     "in_paper": false,
+     "scene_id": "4fc4f0ba31a59b2b"
+    }
+   ],
+   "ternary": [
+    {
+     "in_paper": true,
+     "scene_id": "005391663249f1c8"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "0c7641403b7f77ca"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "0d6cdfb9587546b9"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "1a4fe0230d82fef6"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "2022496310595d74"
+    }
+   ]
+  },
+  "parts": {
+   "k4": [
+    {
+     "in_paper": true,
+     "scene_id": "01d10cf65a97330c"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "0336e6655b8fa527"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "2014771d399b2aa5"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "26c75bacca18ef2e"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "4d395c145ba4400b"
+    }
+   ],
+   "k5": [
+    {
+     "in_paper": true,
+     "scene_id": "04c8b2ea353a1816"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "10fbaffed30dd0f9"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "120987b4ec484539"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "1e01e2605d1ce406"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "3552f14cc8cafcec"
+    }
+   ],
+   "k6": [
+    {
+     "in_paper": true,
+     "scene_id": "02da761f35b2a71e"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "046fd3d3328da37a"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "0d3910defc0c72ba"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "2157ae719cf0f6ea"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "37227dfe6fe9c1ef"
+    }
+   ],
+   "k7": [
+    {
+     "in_paper": true,
+     "scene_id": "10cf723bfccbe276"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "260ad6262cf608df"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "370dd7cd85876ea1"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "3b1a1001baaaf870"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "477d3d78fc6942cf"
+    }
+   ],
+   "k8": [
+    {
+     "in_paper": true,
+     "scene_id": "085d1f95d69b0dd9"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "0c85a06bf08726f3"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "1bfd403b461e42b2"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "270a31b7ab125abe"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "3c22ce445b63993c"
+    }
+   ]
+  },
+  "scale": {
+   "2x": [
+    {
+     "in_paper": true,
+     "scene_id": "16e2da844a9cf98a"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "238787e89688568e"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "3837d1a4f26b1e6f"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "5edf336e44fffe7d"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "5ef40bc2707d6f79"
+    }
+   ],
+   "3x": [
+    {
+     "in_paper": true,
+     "scene_id": "032b672b3c4a93b7"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "0e9d30894e65bebf"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "18ce5eaa9e1a165c"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "1a4dc92fcedf60df"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "1b04de550bcd7aba"
+    }
+   ],
+   "4x": [
+    {
+     "in_paper": true,
+     "scene_id": "07dc2e32a8c255d1"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "1af6c31db9947c31"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "1dfac9517937baaa"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "2c0b88a2bb750f1f"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "312af91d870b3f08"
+    }
+   ],
+   "5x": [
+    {
+     "in_paper": true,
+     "scene_id": "172013989730c169"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "1c160beb31a3489d"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "21e416d887cd7c14"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "28d91c01471f35dc"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "31e8f6f656a651dc"
+    }
+   ],
+   "6x": [
+    {
+     "in_paper": true,
+     "scene_id": "008755bcb0a54c00"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "09d4a0792557e722"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "0acce3fbff74ab38"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "3e3fe26decfb5ab4"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "3e935d112e2d691f"
+    }
+   ]
+  },
+  "time": {
+   "T600": [
+    {
+     "in_paper": true,
+     "scene_id": "16f0f0134da9344f"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "26e73f6da6676eea"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "303ac6d873f7132e"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "3de9b0299d37a2ab"
+    },
+    {
+     "in_paper": true,
+     "scene_id": "50f1dc5b7f2f94d8"
+    }
+   ]
+  }
+ }
+}

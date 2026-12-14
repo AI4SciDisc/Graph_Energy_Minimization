@@ -1,0 +1,64 @@
+# Protect the Village -- TIME axis (StormHorizon). EXPERIMENTAL: the code and the test specs exist, the axis is NOT in
+# the paper. Settings = the training settings of the paper axes and the parts sampler dials (P 32, S 120, t_pem 0.4);
+# j_mode tail_mean (benchmarks/ptv/common.py J_MODE_BY_AXIS). No `# paper:` provenance applies to this axis.
+axis: time
+paper_name: null
+status: experimental                # not in the paper
+model: GEM-DS/192                   # hidden 192, vec_dim 8, tau_emb 32, k_max 4
+ckpt: gem-ptv-time                  # not in gem.checkpoint.NAMES: design.py uses the default training run
+k_max: 4                            # benchmarks/ptv/design_space.py K_MAX["time"]
+tiers: [T600]                       # splits/test/time/T600/ (20 specs)
+
+train:
+  encoder: deepsets
+  n_sub: 512
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  grad_clip: 1.0
+  accum: 4
+  ema: 0.999
+  w_dsm: 1.0
+  w_nce: 0.5
+  nce_temp: 1.0
+  n_levels: 100
+  init_jitter: 1.0e-3
+  seed: 0
+  schedule: cosine
+  revisit: 4
+  lru: 32
+  log_every: 50
+  ckpt_every: 500
+  limit_records: 0
+  threads: 0
+  device: auto
+stages:
+  1: {steps: 30000, regimes: [flood_k0, single_k1, pair_k2]}     # benchmarks/ptv/common.py STAGE_REGIMES
+  2: {steps: 5000,  regimes: [composed_k3], init_from: stage1}
+
+sampler:
+  P: 32                             #                                      [-P]
+  S: 120                            #                                      [--steps]
+  R: 1                              #                                                               [--recur]
+  K_v: 8                            #                                      [--top]
+  t_pem: 0.4
+  resample_every: 10
+  ess_min: 0.0
+  lam: 2.0
+  ramp: cosine-late
+  rho: 0.5
+  eta: 1.0
+  j_mode: tail_mean                 # benchmarks/ptv/common.py J_MODE_BY_AXIS["time"]
+  beta: 64.0
+  dump_every: 0
+  seed: 0
+  chunk: 8
+  log_every: 10
+  scaffold_frames: 0
+  schedule: cosine
+
+verify:
+  methods: gem
+  random_k: 8
+  objective: village_peak
+  arch: keep
+  seed: 0

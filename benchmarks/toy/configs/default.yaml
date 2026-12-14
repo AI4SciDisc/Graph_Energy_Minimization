@@ -1,0 +1,65 @@
+# Toy deflector world -- DEFAULT SETTINGS (CPU, no download, minutes).
+#
+# Loaded by benchmarks/toy/{generate,train,design,evaluate}.py through gem.cli.load_yaml_config / parse_with_config.
+# Precedence: CLI > checkpoint meta (noise schedule only: schedule / sigma_min / sigma_max) > this file > gem.cli
+# defaults. The resolved configuration is written as config.yaml next to every output. Section keys are argparse
+# dests (gem.cli spellings); `S R P K_v` are renamed by gem.cli. See benchmarks/toy/README.md for the numbers and
+# timings these settings give on one CPU core.
+benchmark: toy
+spec: toy/deflector@1                 # benchmarks.toy.benchmark.SPEC_NAME (hash stamped into the checkpoints)
+model: GEM-Toy/32                     # models.registry FG_MODELS: deepsets, hidden 32, vec_dim 4, tau_emb 16 (12,624 params on this spec)
+tiers: [k3, k6]                       # 4 fixed scenes each (benchmarks.toy.benchmark.TEST_SEEDS); training regimes have K <= 2
+
+generate:                             # benchmarks/toy/generate.py
+  n_records: 96                       # flood_k0 16 + single_k1 40 + pair_k2 40 (--counts)
+  seed: 0
+
+train:                                # benchmarks/toy/train.py -> gem.train.Trainer on gem.energy.FactorGraphEnergy
+  steps: 300                          # optimizer steps (each = accum micro-steps); ~40 s on one CPU core
+  lr: 1.0e-2                          # the tiny model + few steps need a large step (PtV: 1e-4 over 30k steps)
+  weight_decay: 1.0e-4
+  grad_clip: 1.0
+  accum: 2
+  ema: 0.99                           # EMA half-life ~70 steps (0.999 would export an almost untrained EMA after 300 steps)
+  w_dsm: 1.0                          # dsm_z weight (unit + pair + global relations)
+  w_nce: 0.5                          # joint InfoNCE on the total intensive energy (negatives: temporal shuffle + displaced design)
+  nce_temp: 1.0
+  w_nce_design: 1.0                   # design InfoNCE on the design relations (per-unit readout, temp 0.1, levels 1..20)
+  nce_design_temp: 0.1
+  nce_design_lvl_max: 20
+  n_levels: 100
+  n_sub: 64                           # = N: every particle (the subsample exists for memory, not needed here)
+  init_jitter: 0.3                    # breaks the norm form's zero-init saddle immediately (PtV 1e-3 has 30k steps to do it)
+  seed: 0
+  schedule: logsnr                    # log-spaced sigmas 0.03..0.5: half the levels sit at the toy's physical scale (README)
+  sigma_min: 0.03
+  sigma_max: 0.5
+  negatives: shuffle                  # temporal + wrong_design
+  log_every: 25
+  ckpt_every: 0                       # only the final ckpt.pt / model_ema.pt / model_raw.pt
+  threads: 0
+  device: auto
+
+sampler:                              # benchmarks/toy/design.py -> gem.sample.Sampler (PEM over guided reverse diffusion)
+  P: 16                               # population                                              [-P]
+  S: 40                               # levels                                                  [--steps]
+  R: 1                                # recurrence                                              [--recur]
+  K_v: 4                              # designs submitted to the verifier                       [--top]
+  t_pem: 0.4
+  resample_every: 10
+  ess_min: 0.0
+  lam: 2.0                            # peak weight of the soft village count J on the Tweedie trajectory
+  ramp: cosine-late
+  rho: 0.5                            # bounds / budget penalty weight
+  eta: 1.0
+  dump_every: 0
+  seed: 0
+  chunk: 16
+  log_every: 10
+  schedule: logsnr                    # mirrors training (the checkpoint meta takes precedence)
+  sigma_min: 0.03
+  sigma_max: 0.5
+
+verify:                               # benchmarks/toy/evaluate.py -> benchmarks.toy.sim.ToyVerifier + baselines
+  random_k: 4                         # random-search designs per instance (= K_v: verification-budget parity)
+  seed: 0

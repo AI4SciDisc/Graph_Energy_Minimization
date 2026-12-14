@@ -1,0 +1,16 @@
+# The `gem` environment: training and design (PyTorch). Used by every train.py / design.py and by the toy benchmark.
+#   conda env create -f envs/gem.yml && conda activate gem
+# The versions below are the ones the paper's experiments were run with (CUDA 12.4 wheels); newer PyTorch 2.x works.
+name: gem
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu124
+      - torch==2.6.0
+      - numpy
+      - pyyaml
+      - matplotlib
+      - pytest

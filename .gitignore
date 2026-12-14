@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# GEM: local data, results and site configuration
+/data/
+/results/
+/site.env
+.scratch/
+*.pt
+*.npz
+
+# the PARTS axis of Protect the Village (the template above ignores buildout "parts/" directories)
+!/benchmarks/ptv/splits/test/parts/

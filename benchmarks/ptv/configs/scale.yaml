@@ -1,0 +1,66 @@
+# Protect the Village -- SCALE axis (paper name: scale). PAPER SETTINGS.
+# See configs/parts.yaml for the meaning of every key; only the axis-specific values differ:
+#   * train: identical settings, k_max 4;
+#   * sampler: P = 16, S = 100 (paper tab:impl-inference), j_mode tail_mean.
+axis: scale
+paper_name: scale
+status: paper                       # in the paper's main tables (tab:main_scale)
+model: GEM-DS/192                   # hidden 192, vec_dim 8, tau_emb 32, k_max 4
+ckpt: gem-ptv-scale                 # a gem.checkpoint.NAMES entry (unresolved: design.py uses the default training run)
+k_max: 4                            # benchmarks/ptv/design_space.py K_MAX["scale"]
+tiers: [2x, 3x, 4x, 5x, 6x]         # splits/test/scale/<tier>/ (20 specs each)
+
+train:
+  encoder: deepsets                 # paper: tab:impl-train
+  n_sub: 512                        # paper: tab:impl-train
+  lr: 1.0e-4                        # paper: tab:impl-train
+  weight_decay: 1.0e-4              # paper: tab:impl-train
+  grad_clip: 1.0                    # paper: tab:impl-train
+  accum: 4                          # paper: tab:impl-train
+  ema: 0.999                        # paper: tab:impl-train
+  w_dsm: 1.0                        # paper: tab:impl-train
+  w_nce: 0.5                        # paper: tab:impl-train
+  nce_temp: 1.0
+  n_levels: 100                     # paper: tab:impl-train
+  init_jitter: 1.0e-3               # paper: tab:impl-train
+  seed: 0                           # paper: tab:impl-train
+  schedule: cosine                  # paper: tab:impl-train
+  revisit: 4
+  lru: 32
+  log_every: 50
+  ckpt_every: 500
+  limit_records: 0
+  threads: 0
+  device: auto
+stages:
+  1: {steps: 30000, regimes: [flood_k0, single_k1, pair_k2]}     # paper: tab:impl-train
+  2: {steps: 5000,  regimes: [composed_k3], init_from: stage1}   # paper: tab:impl-train
+
+sampler:
+  P: 16                             # paper: tab:impl-inference "16 on scale"                        [-P]
+  S: 100                            # paper: tab:impl-inference "100 on scale"                       [--steps]
+  R: 1                              # paper: tab:impl-inference                                      [--recur]
+  K_v: 8                            # paper: tab:impl-inference                                      [--top]
+  t_pem: 0.4                        # paper: tab:impl-inference
+  resample_every: 10                # paper: tab:impl-inference
+  ess_min: 0.0
+  lam: 2.0                          # paper: tab:impl-inference
+  ramp: cosine-late                 # paper: tab:impl-inference
+  rho: 0.5                          # paper: tab:impl-inference
+  eta: 1.0                          # paper: tab:impl-inference
+  j_mode: tail_mean                 # paper: tab:impl-inference "tail mean on scale, material"
+  beta: 64.0
+  dump_every: 0
+  seed: 0
+  chunk: 8                          # memory knob
+  log_every: 10
+  scaffold_frames: 0                # > 0 = SMOKE
+  schedule: cosine                  # mirrors training (cosine only)
+  # hardware note (paper: tab:impl-inference): one A100-40GB per instance; H100-80GB for scale 4x and 6x
+
+verify:
+  methods: gem
+  random_k: 8                       # paper: budget parity with K_v = 8
+  objective: village_peak
+  arch: keep
+  seed: 0

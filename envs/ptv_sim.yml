@@ -1,0 +1,16 @@
+# The `ptv_sim` environment: the Protect-the-Village MLS-MPM simulator (Taichi). Used by benchmarks/ptv/generate.py
+# and benchmarks/ptv/evaluate.py; it needs no PyTorch.
+#   conda env create -f envs/ptv_sim.yml && conda activate ptv_sim
+name: ptv_sim
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - pip
+  - pip:
+      - taichi==1.7.3
+      - pyyaml
+      - matplotlib
+      - pillow
+      - imageio

@@ -1,0 +1,73 @@
+# Protect the Village -- PARTS axis (paper name: topology). PAPER SETTINGS.
+#
+# Loaded by benchmarks/ptv/{train,design,evaluate}.py through gem.cli.load_yaml_config / parse_with_config.
+# Precedence: CLI > checkpoint meta (noise schedule only) > this file > gem.cli defaults.
+# The resolved configuration is written as config.yaml next to the outputs.
+#
+# Sources:
+#   * train:   the paper's training settings (tab:impl-train); identical for parts / scale / material / time except
+#              the stage regimes
+#   * sampler: the paper's main-table inference settings (tab:impl-inference)
+#   * model:   GEMv2Config defaults + hidden 192 = models.registry GEM-DS/192
+# Section keys are argparse dests of the entry scripts (gem.cli spellings); `S R P K_v` are renamed by gem.cli.
+axis: parts
+paper_name: topology
+status: paper                       # in the paper's main tables (tab:main_parts)
+model: GEM-DS/192                   # 192 wide, 2 blocks, vec 8, tau_emb 32; 347,360 params
+ckpt: gem-ptv-parts                 # a gem.checkpoint.NAMES entry (unresolved: design.py uses the default training run)
+k_max: 8                            # benchmarks/ptv/design_space.py K_MAX["parts"]
+tiers: [k4, k5, k6, k7, k8]         # splits/test/parts/<tier>/ (20 specs each; the paper uses the first 5 sorted ids)
+
+train:                              # the command-line flag in brackets where the spelling differs
+  encoder: deepsets                 # paper: tab:impl-train (DeepSets set encoder)              [--encoder]
+  n_sub: 512                        # paper: tab:impl-train "one micro-step = one 32-frame window, 512 particles"
+  lr: 1.0e-4                        # paper: tab:impl-train AdamW lr 1e-4 (constant)
+  weight_decay: 1.0e-4              # paper: tab:impl-train weight decay 1e-4
+  grad_clip: 1.0                    # paper: tab:impl-train grad-norm clip 1.0
+  accum: 4                          # paper: tab:impl-train batch = 4 accumulated micro-steps
+  ema: 0.999                        # paper: tab:impl-train EMA decay 0.999 (EMA weights are used at inference)
+  w_dsm: 1.0                        # paper: tab:impl-train DSM on the design, weight 1.0               [--w-d]
+  w_nce: 0.5                        # paper: tab:impl-train InfoNCE weight 0.5                           [--nce]
+  nce_temp: 1.0                     # InfoNCE temperature                             [--nce-temp]
+  n_levels: 100                     # paper: tab:impl-train cosine abar, 100 levels                     [--n-steps]
+  init_jitter: 1.0e-3               # paper: tab:impl-train 1e-3 jitter on the zero-initialised head layers
+  seed: 0                           # paper: tab:impl-train seed 0
+  schedule: cosine                  # paper: tab:impl-train cosine abar (the PtV energy is trained on the cosine schedule only)
+  revisit: 4                        # micro-steps per record visit (IO knob, not numerics)
+  lru: 32                           # record cache size (IO knob)
+  log_every: 50
+  ckpt_every: 500
+  limit_records: 0                  # 0 = all records
+  threads: 0                        # 0 = torch default
+  device: auto
+stages:                             # paper: tab:impl-train curriculum; regimes = benchmarks/ptv/common.py STAGE_REGIMES
+  1: {steps: 30000, regimes: [flood_k0, single_k1, pair_k2]}     # paper: tab:impl-train stage 1, 30,000 steps on K<=2
+  2: {steps: 5000,  regimes: [composed_k3], init_from: stage1}   # paper: tab:impl-train stage 2, 5,000 steps on K=3, from stage 1
+
+sampler:                            # benchmarks/ptv/design.py -> gem.sample.Sampler
+  P: 32                             # paper: tab:impl-inference population P = 32 (parts, material)      [-P]
+  S: 120                            # paper: tab:impl-inference annealing levels S = 120                [--steps]
+  R: 1                              # paper: tab:impl-inference recurrence R = 1                         [--recur]
+  K_v: 8                            # paper: tab:impl-inference submit the top K_v = 8                   [--top]
+  t_pem: 0.4                        # paper: tab:impl-inference T_pem = 0.4
+  resample_every: 10                # paper: tab:impl-inference resampling every 10 levels
+  ess_min: 0.0                      # unconditional resampling (ESS-adaptive resampling off)
+  lam: 2.0                          # paper: tab:impl-inference lambda = 2.0 at peak
+  ramp: cosine-late                 # paper: tab:impl-inference ramped late (cosine over the last half)
+  rho: 0.5                          # paper: tab:impl-inference regularizer weight rho = 0.5
+  eta: 1.0                          # paper: tab:impl-inference DDPM ancestral step (eta = 1)
+  j_mode: peak_lse                  # paper: tab:impl-inference smooth peak (kappa = 50) on PARTS
+  beta: 64.0                        # sigmoid sharpness ~ 1/grid cell (n_grid 64)
+  dump_every: 0                     # intermediate dumps off
+  seed: 0
+  chunk: 8                          # candidates resident on the device at once (memory knob, not numerics)
+  log_every: 10
+  scaffold_frames: 0                # full tier horizon (a value > 0 marks a SMOKE run)
+  schedule: cosine                  # mirrors training (the PtV energy is cosine-trained)
+
+verify:                             # benchmarks/ptv/evaluate.py -> python -m benchmarks.ptv.sim.rerun
+  methods: gem                      # the GEM submission only (--methods gem,donothing,random,stale,adapted adds the anchors)
+  random_k: 8                       # paper: budget parity with K_v = 8
+  objective: village_peak           # sim/rerun.py OBJECTIVE (lower is better)
+  arch: keep                        # the spec's sim arch (cuda)
+  seed: 0
