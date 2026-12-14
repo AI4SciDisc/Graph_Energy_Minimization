@@ -86,15 +86,15 @@ Pre-trained weights and the training data are on the Hugging Face Hub (`pip inst
 
 | | Repository | Content |
 |---|---|---|
-| Weights | [`Embodied-Minds-Lab/Graph-Energy-Minimization`](https://huggingface.co/Embodied-Minds-Lab/Graph-Energy-Minimization) | `gem-ptv-parts`, `gem-ptv-scale`, `gem-ptv-material` (GEM-DS/192, 347k parameters each) |
-| Data | [`Embodied-Minds-Lab/Graph-Energy-Minimization`](https://huggingface.co/datasets/Embodied-Minds-Lab/Graph-Energy-Minimization) (dataset) | 8,100 simulated training scenes: `parts` 26 GB, `scale` 54 GB, `material` 32 GB |
+| Weights | [`yuyao-mit/Graph-Energy-Minimization`](https://huggingface.co/yuyao-mit/Graph-Energy-Minimization) | `gem-ptv-parts`, `gem-ptv-scale`, `gem-ptv-material` (GEM-DS/192, 347k parameters each) |
+| Data | [`yuyao-mit/Graph-Energy-Minimization`](https://huggingface.co/datasets/yuyao-mit/Graph-Energy-Minimization) (dataset) | 8,100 simulated training scenes: `parts` 26 GB, `scale` 54 GB, `material` 32 GB |
 
 ```bash
 # design with the pre-trained weights (downloaded on first use to results/pretrained/), then verify in the simulator
 python benchmarks/ptv/design.py --axis parts --tier k8 --ckpt gem-ptv-parts
 
 # the training records of one axis, in the layout that generate.py writes
-hf download Embodied-Minds-Lab/Graph-Energy-Minimization --repo-type dataset --include "parts/*" --local-dir data/ptv_v1
+hf download yuyao-mit/Graph-Energy-Minimization --repo-type dataset --include "parts/*" --local-dir data/ptv_v1
 ```
 
 The full pipeline, from simulation to verification:

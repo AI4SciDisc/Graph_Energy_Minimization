@@ -61,18 +61,18 @@ encoder, width 192, 2 blocks, vec 8; 347,360 parameters).
 
 Checkpoints: `train.py` writes `model_ema.pt` / `model_raw.pt`, and `--ckpt` of `design.py` takes such a path. The
 names `gem-ptv-parts`, `gem-ptv-scale`, `gem-ptv-material` (`gem.checkpoint.NAMES`) are the paper's pre-trained
-weights, hosted at <https://huggingface.co/Embodied-Minds-Lab/Graph-Energy-Minimization>. `--ckpt gem-ptv-parts`
+weights, hosted at <https://huggingface.co/yuyao-mit/Graph-Energy-Minimization>. `--ckpt gem-ptv-parts`
 resolves to `$GEM_RUNS_ROOT/pretrained/gem-ptv-parts/model_ema.pt`; a missing file is downloaded there
 (`pip install huggingface_hub`) and its sha256 is checked. Without `--ckpt`, `design.py` uses the checkpoint that a
 default training run leaves behind (`$GEM_RUNS_ROOT/train/ptv-<axis>-GEM-DS-192-stage2-seed0/`), and the pre-trained
 weights when there is none.
 
 Data: the training records of the three axes (8,100 simulated scenes, about 112 GB) are hosted at
-<https://huggingface.co/datasets/Embodied-Minds-Lab/Graph-Energy-Minimization> in the layout that `generate.py`
+<https://huggingface.co/datasets/yuyao-mit/Graph-Energy-Minimization> in the layout that `generate.py`
 writes, so one axis can be fetched instead of regenerated:
 
 ```bash
-hf download Embodied-Minds-Lab/Graph-Energy-Minimization --repo-type dataset \
+hf download yuyao-mit/Graph-Energy-Minimization --repo-type dataset \
     --include "parts/*" --local-dir data/ptv_v1          # parts 26 GB, scale 54 GB, material 32 GB
 ```
 All PtV checkpoint layouts are loaded through `PtVBenchmark.load_legacy`.

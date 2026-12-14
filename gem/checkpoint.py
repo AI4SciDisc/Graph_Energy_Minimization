@@ -54,7 +54,7 @@ NAMES: Dict[str, str] = {
     "gem-ptv-material": "pretrained/gem-ptv-material/model_ema.pt",
 }
 # the pre-trained weights on the Hugging Face Hub: <HF_REPO_ID>/<name>/model_ema.pt, with their sha256
-HF_REPO_ID = "Embodied-Minds-Lab/Graph-Energy-Minimization"
+HF_REPO_ID = "yuyao-mit/Graph-Energy-Minimization"
 SHA256: Dict[str, str] = {
     "gem-ptv-parts": "3e00f9350943df7012081cfda1e5f57e705242b4a46b4632734978f1914f70b3",
     "gem-ptv-scale": "bcc9d93cc72a18d462b449423cfa41d34fdc532ef88826290b7068a6de9a94a1",
