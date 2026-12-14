@@ -13,4 +13,5 @@ dependencies:
       - numpy
       - pyyaml
       - matplotlib
+      - huggingface_hub
       - pytest

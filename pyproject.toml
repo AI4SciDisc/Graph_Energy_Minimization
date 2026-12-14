@@ -19,6 +19,7 @@ dependencies = [
 # PyTorch is needed by the method (training and design); Taichi only by the Protect-the-Village simulator.
 torch = ["torch>=2.0"]
 sim = ["taichi>=1.7", "matplotlib", "pillow"]
+hub = ["huggingface_hub"]          # downloads of the pre-trained weights and the dataset
 test = ["pytest"]
 
 [tool.setuptools]

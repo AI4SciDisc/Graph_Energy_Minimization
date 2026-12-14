@@ -86,14 +86,16 @@ def resolve_ckpt(args, notes):
     not resolve is an error -- a real run must never silently design with another checkpoint instead (under
     --dry-run the literal is kept and the note says a real run exits). Only a name that comes from the YAML
     (``ckpt:``) falls back, with a note, to the checkpoint a default training run leaves behind
-    (``common.default_ckpt_path``: stage 2, else stage 1, ``model_ema.pt``)."""
+    (``common.default_ckpt_path``: stage 2, else stage 1, ``model_ema.pt``), and when there is none, to the
+    pre-trained weights of that name, which ``gem.checkpoint`` downloads from the Hugging Face Hub."""
     from gem import paths as gem_paths
     from gem.checkpoint import resolve
     name = args.ckpt
     explicit = args.provenance.get("ckpt") == "cli"
     if name:
         try:
-            path, reg = resolve(name)
+            # a name from the YAML is first looked up locally; it is downloaded only when no own training run exists
+            path, reg = resolve(name, download=None if (explicit and not args.dry_run) else False)
             notes.append("ckpt %s -> %s" % (name, path) if reg else "ckpt %s" % path)
             return Path(path)
         except (FileNotFoundError, gem_paths.PathsError) as e:
@@ -102,10 +104,21 @@ def resolve_ckpt(args, notes):
                 if not args.dry_run:
                     raise SystemExit("[ptv.design] --ckpt %r does not resolve (%s); refusing to fall back to the paper "
                                      "checkpoint (pass a path)" % (name, msg))
-                notes.append("ckpt %r does not resolve (%s): kept verbatim; a real run exits here" % (name, msg))
+                from gem.checkpoint import NAMES
+                if name in NAMES:
+                    notes.append("ckpt %r is not on disk: a real run downloads the pre-trained weights" % name)
+                else:
+                    notes.append("ckpt %r does not resolve (%s): kept verbatim; a real run exits here" % (name, msg))
                 return Path(name)
             notes.append("ckpt %r (from the YAML) did not resolve (%s); falling back to the default training run" % (name, msg))
     fb = D.default_ckpt_path(args.axis, dry_run=args.dry_run)
+    if name and not explicit and not args.dry_run and not fb.exists():
+        try:
+            path, _ = resolve(name)                    # the pre-trained weights (Hugging Face Hub)
+            notes.append("ckpt %s -> %s (downloaded pre-trained weights)" % (name, path))
+            return Path(path)
+        except (FileNotFoundError, gem_paths.PathsError) as e:
+            notes.append("pre-trained %r not available (%s)" % (name, str(e).splitlines()[0]))
     if not args.dry_run and not fb.exists():
         raise SystemExit("[ptv.design] no checkpoint: pass --ckpt <name|path>; the default %s does not exist" % fb)
     notes.append("ckpt (default training run) %s" % fb)

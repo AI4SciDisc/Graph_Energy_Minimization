@@ -6,7 +6,7 @@ axis: scale
 paper_name: scale
 status: paper                       # in the paper's main tables (tab:main_scale)
 model: GEM-DS/192                   # hidden 192, vec_dim 8, tau_emb 32, k_max 4
-ckpt: gem-ptv-scale                 # a gem.checkpoint.NAMES entry (unresolved: design.py uses the default training run)
+ckpt: gem-ptv-scale                 # pre-trained weights (gem.checkpoint.NAMES); a local default training run is used when present
 k_max: 4                            # benchmarks/ptv/design_space.py K_MAX["scale"]
 tiers: [2x, 3x, 4x, 5x, 6x]         # splits/test/scale/<tier>/ (20 specs each)
 

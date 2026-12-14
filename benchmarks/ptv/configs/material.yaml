@@ -7,7 +7,7 @@ axis: material
 paper_name: constitution
 status: paper                       # in the paper's main tables (tab:main_material)
 model: GEM-DS/192                   # hidden 192, vec_dim 8, tau_emb 32, k_max 4
-ckpt: gem-ptv-material              # a gem.checkpoint.NAMES entry (unresolved: design.py uses the default training run)
+ckpt: gem-ptv-material              # pre-trained weights (gem.checkpoint.NAMES); a local default training run is used when present
 k_max: 4                            # benchmarks/ptv/design_space.py K_MAX["material"]
 tiers: [ternary, pair]              # splits/test/material/<tier>/ (20 specs each); `pair` is an in-distribution tier (not in the paper)
 

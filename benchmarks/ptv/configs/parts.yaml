@@ -14,7 +14,7 @@ axis: parts
 paper_name: topology
 status: paper                       # in the paper's main tables (tab:main_parts)
 model: GEM-DS/192                   # 192 wide, 2 blocks, vec 8, tau_emb 32; 347,360 params
-ckpt: gem-ptv-parts                 # a gem.checkpoint.NAMES entry (unresolved: design.py uses the default training run)
+ckpt: gem-ptv-parts                 # pre-trained weights (gem.checkpoint.NAMES); a local default training run is used when present
 k_max: 8                            # benchmarks/ptv/design_space.py K_MAX["parts"]
 tiers: [k4, k5, k6, k7, k8]         # splits/test/parts/<tier>/ (20 specs each; the paper uses the first 5 sorted ids)
 

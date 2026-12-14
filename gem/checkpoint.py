@@ -16,8 +16,8 @@ Envelope::
 PtV ``model_ema.pt``), which carries the same four top-level keys.
 
 ``find_checkpoint(name_or_path, legacy=None)``:
-1. resolves a registered NAME (``NAMES``, relative to ``gem.paths.runs_root()``; a download hook, when one is
-   installed, fetches a missing file) or a path;
+1. resolves a registered NAME (``NAMES``, relative to ``gem.paths.runs_root()``; the download hook fetches
+   a missing file from the Hugging Face Hub) or a path;
 2. reads the raw dict with ``torch.load(map_location="cpu", weights_only=False)`` (resume files hold numpy
    objects);
 3. an envelope -> ``Checkpoint(cfg, state, meta)``; anything else -> ``legacy(raw)`` when given (the benchmark's
@@ -37,7 +37,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
 from gem import paths as _paths
 
 __all__ = [
-    "ENVELOPE_MARK", "LEGACY_FORMATS", "SCHEDULE_META_KEYS", "NAMES", "DOWNLOAD_HOOK",
+    "ENVELOPE_MARK", "LEGACY_FORMATS", "SCHEDULE_META_KEYS", "NAMES", "DOWNLOAD_HOOK", "HF_REPO_ID", "SHA256", "hf_download",
     "Checkpoint", "register_name", "registered_names", "resolve", "load_raw", "classify",
     "find_checkpoint", "read_envelope", "write_envelope", "make_meta", "json_safe", "git_info", "sha256_file",
 ]
@@ -53,8 +53,38 @@ NAMES: Dict[str, str] = {
     "gem-ptv-scale": "pretrained/gem-ptv-scale/model_ema.pt",
     "gem-ptv-material": "pretrained/gem-ptv-material/model_ema.pt",
 }
-# optional: a callable (name, destination Path) -> Path that fetches a missing registered file (None = no download)
-DOWNLOAD_HOOK: Optional[Callable[[str, Path], Path]] = None
+# the pre-trained weights on the Hugging Face Hub: <HF_REPO_ID>/<name>/model_ema.pt, with their sha256
+HF_REPO_ID = "Embodied-Minds-Lab/Graph-Energy-Minimization"
+SHA256: Dict[str, str] = {
+    "gem-ptv-parts": "3e00f9350943df7012081cfda1e5f57e705242b4a46b4632734978f1914f70b3",
+    "gem-ptv-scale": "bcc9d93cc72a18d462b449423cfa41d34fdc532ef88826290b7068a6de9a94a1",
+    "gem-ptv-material": "ee4460d9f54089e0355a8d317b0bac8dc8ec640df5990d40452258f9b2da3e4d",
+}
+
+
+def hf_download(name: str, dest: Path) -> Path:
+    """Fetch the registered checkpoint ``name`` from the Hugging Face Hub into ``dest`` (needs ``huggingface_hub``) and
+    verify its sha256. Any failure is a FileNotFoundError that says how to get the file by hand."""
+    dest = Path(dest)
+    manual = "download %s/model_ema.pt from https://huggingface.co/%s and place it at %s" % (name, HF_REPO_ID, dest)
+    try:
+        from huggingface_hub import hf_hub_download
+    except ImportError:
+        raise FileNotFoundError("registered checkpoint %r is not at %s: `pip install huggingface_hub` to fetch it "
+                                "automatically, or %s" % (name, dest, manual))
+    try:
+        hf_hub_download(HF_REPO_ID, "%s/model_ema.pt" % name, local_dir=str(dest.parent.parent))
+    except Exception as e:                                   # no network, no such repository or file, ...
+        raise FileNotFoundError("could not download checkpoint %r (%s: %s); %s"
+                                % (name, type(e).__name__, (str(e).splitlines() or [""])[0][:200], manual))
+    want = SHA256.get(name)
+    if want and dest.exists() and sha256_file(dest) != want:
+        raise FileNotFoundError("checkpoint %s has an unexpected sha256 (expected %s); delete it and retry" % (dest, want))
+    return dest
+
+
+# a callable (name, destination Path) -> Path that fetches a missing registered file; None disables downloads
+DOWNLOAD_HOOK: Optional[Callable[[str, Path], Path]] = hf_download
 
 
 @dataclass
@@ -102,7 +132,7 @@ def registered_names() -> List[str]:
 
 def resolve(name_or_path, *, download: Optional[Callable[[str, Path], Path]] = None) -> Tuple[Path, Optional[str]]:
     """(local path, registered name or None). An existing path wins; otherwise the name table under
-    ``gem.paths.runs_root()``; a missing registered file goes through the download hook when one is installed."""
+    ``gem.paths.runs_root()``; a missing registered file goes through the download hook (``download=False`` skips it)."""
     s = str(name_or_path)
     p = Path(s).expanduser()
     if p.exists():
@@ -111,13 +141,13 @@ def resolve(name_or_path, *, download: Optional[Callable[[str, Path], Path]] = N
         dest = _paths.runs_root() / NAMES[s]
         if dest.exists():
             return dest, s
-        hook = download or DOWNLOAD_HOOK
+        hook = None if download is False else (download or DOWNLOAD_HOOK)
         if hook is not None:
             got = Path(hook(s, dest))
             if got.exists():
                 return got, s
         raise FileNotFoundError(
-            "registered checkpoint %r is not at %s and no download hook is installed; "
+            "registered checkpoint %r is not at %s and was not downloaded; "
             "GEM_RUNS_ROOT resolves to %s" % (s, dest, _paths.runs_root()))
     raise FileNotFoundError("%r is neither an existing path nor a registered checkpoint name (%s)"
                             % (s, ", ".join(registered_names())))
