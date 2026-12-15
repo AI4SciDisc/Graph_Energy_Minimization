@@ -1,6 +1,29 @@
+<div align="center">
+
 # Graph Energy Minimization (GEM)
 
-Official implementation of **Scaling Inverse Design with Graph Energy Minimization** (Yu Yao and Yilun Du).
+**Scaling Inverse Design with Graph Energy Minimization**
+
+Yu Yao, Yilun Du
+
+[![arXiv](https://img.shields.io/badge/arXiv-2612.21795-b31b1b.svg)](https://arxiv.org/abs/2612.21795)
+[![Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Weights-yuyao--mit%2FGraph--Energy--Minimization-yellow)](https://huggingface.co/yuyao-mit/Graph-Energy-Minimization)
+[![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-112%20GB-yellow)](https://huggingface.co/datasets/yuyao-mit/Graph-Energy-Minimization)
+[![SI](https://img.shields.io/badge/Supplementary-PDF-blue)](supplementary-information.pdf)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+</div>
+
+<table>
+<tr>
+<td align="center"><img src="assets/gem_parts.gif" width="100%"><br><b>More parts</b>: trained with at most 3 walls,<br>designs 8 walls</td>
+<td align="center"><img src="assets/gem_scale.gif" width="100%"><br><b>Larger scale</b>: trained on 1x the flood,<br>designs for 3x</td>
+<td align="center"><img src="assets/gem_material.gif" width="100%"><br><b>New materials</b>: trained on one or two materials,<br>designs for a three-material flow</td>
+</tr>
+</table>
+
+<p align="center"><i>Protect the Village: GEM places the walls that keep a flood away from the village, on problems it never saw
+during training. Every clip is a rollout of GEM's design in the true MLS-MPM simulator; one test instance per axis.</i></p>
 
 Inverse design optimizes the inputs of a physical system for a desired outcome. GEM does not learn one monolithic
 mapping from a problem to its solution. It learns a small vocabulary of reusable, noise-conditioned **energy
@@ -9,12 +32,26 @@ learned relations are instantiated on that graph and summed into one energy land
 objective, and the design is found by minimizing this landscape. Problems with more parts, a larger scale or an unseen
 combination of materials are handled by recomposing the same relations, without retraining.
 
+<p align="center"><img src="assets/concept.png" width="90%"></p>
+
+- Paper: [arXiv:2612.21795](https://arxiv.org/abs/2612.21795)
 - Supplementary information of the paper: [`supplementary-information.pdf`](supplementary-information.pdf)
 - A two-page map from the paper's equations to the code: [`docs/method.md`](docs/method.md)
 
 This first release contains the complete Python implementation of the method, its networks, and the two benchmarks
 needed to run it end to end. Baseline implementations, the figure and rendering pipelines, and cluster job scripts will
 be added later.
+
+## GEM and the baselines on one test instance
+
+<p align="center"><img src="assets/parts_compare.gif" width="100%"></p>
+
+The *parts* instance of the paper's qualitative figure (8 walls; the models were trained with at most 3). Each panel
+is the true-simulator rollout of the design that a method submits; the value is the peak fraction of the flood
+inside the village in that rollout (lower is better). Every baseline reads the scene through a learned surrogate (DPI-Net on this
+panel): Backprop descends its gradient, CEM searches it with the cross-entropy method, COMs first makes it
+conservative, DiffPhyCon denoises the design jointly with the trajectory, and CinDM composes diffusion models. The
+paper reports all methods with four surrogate backbones over many instances.
 
 ## Repository layout
 
@@ -168,9 +205,10 @@ The tests run on a CPU in about a minute and need neither data nor the simulator
 
 ```bibtex
 @article{yao2026gem,
-  title  = {Scaling Inverse Design with Graph Energy Minimization},
-  author = {Yao, Yu and Du, Yilun},
-  year   = {2026}
+  title   = {Scaling Inverse Design with Graph Energy Minimization},
+  author  = {Yao, Yu and Du, Yilun},
+  journal = {arXiv preprint arXiv:2612.21795},
+  year    = {2026}
 }
 ```
 
